@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English30 | Learn English Daily</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #a8a2ff;
+            --bg: #fdfbff;
+            --card: #ffffff;
+            --text: #4a4e69;
+            --accent: #ffb7c5;
+            --locked: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container { max-width: 600px; width: 100%; text-align: center; }
+
+        header { margin-bottom: 25px; }
+        h1 { color: var(--primary); font-size: 2.5rem; margin: 0; font-weight: 700; }
+        p.subtitle { color: #9a8c98; margin-top: 5px; font-size: 0.9rem; }
+
+        .progress-container {
+            background: #f0efff;
+            border-radius: 20px;
+            height: 12px;
+            width: 100%;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            height: 100%;
+            width: 0%;
+            transition: width 0.8s ease;
+        }
+
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .day-box {
+            aspect-ratio: 1;
+            background: var(--card);
+            border: 2px solid #f0efff;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .day-box.completed {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(168, 162, 255, 0.3);
+        }
+
+        /* كرت الدرس */
+        .task-card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 30px;
+            box-shadow: 0 20px 45px rgba(168, 162, 255, 0.15);
+            margin-bottom: 30px;
+            display: none;
+            border: 1px solid #f0efff;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        audio { width: 100%; margin: 15px 0; height: 40px; }
+
+        .pdf-viewer {
+            width: 100%;
+            height: 450px;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            margin-top: 15px;
+            background: #f8f9fa;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 20px rgba(255, 183, 197, 0.4);
+            transition: 0.3s;
+        }
+
+        .btn-check:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>English 30</h1>
+        <p class="subtitle">Your 30-Day Interactive Journey</p>
+    </header>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="taskCard" class="task-card">
+        <h2 id="taskTitle" style="margin: 0; color: var(--text);">Lesson Day 1</h2>
+        
+        <p style="text-align: left; font-size: 0.8rem; margin: 15px 0 5px; font-weight: bold; color: var(--primary);">🎧 LISTEN TO PRONUNCIATION:</p>
+        <audio id="lessonAudio" controls>
+            <source id="audioSource" src="" type="audio/mpeg">
+        </audio>
+
+        <p style="text-align: left; font-size: 0.8rem; margin: 15px 0 5px; font-weight: bold; color: var(--primary);">📄 READ LESSON MATERIAL:</p>
+        <iframe id="pdfFrame" class="pdf-viewer" src=""></iframe>
+
+        <button class="btn-check" id="mainBtn" onclick="completeDay()">I LEARNED THIS! ✨</button>
+    </div>
+
+    <div class="challenge-grid" id="grid"></div>
+</div>
+
+<script>
+    // رابط الإعلان المباشر الخاص بك
+    const directLink = "Https://www.profitablecpmratenetwork.com/yn4bce46f?key=2d84ca8f5e67c8cfdb9e1a3820f81921";
+    
+    let completedDays = JSON.parse(localStorage.getItem('completedDays')) || [];
+    let currentSelectedDay = -1;
+
+    function initGrid() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 30; i++) {
+            const box = document.createElement('div');
+            const isCompleted = completedDays.includes(i);
+            box.className = `day-box ${isCompleted ? 'completed' : ''}`;
+            box.innerText = i;
+            box.onclick = () => showLesson(i);
+            grid.appendChild(box);
+        }
+        updateProgressBar();
+    }
+
+    function showLesson(day) {
+        currentSelectedDay = day;
+        document.getElementById('taskCard').style.display = 'block';
+        document.getElementById('taskTitle').innerText = "Lesson Day " + day;
+
+        const audio = document.getElementById('lessonAudio');
+        const pdf = document.getElementById('pdfFrame');
+
+        // سحب الملفات من نفس مجلد الـ index.html
+        audio.src = `audio${day}.mp3`; 
+        pdf.src = `guide${day}.pdf`; 
+
+        audio.load();
+
+        const btn = document.getElementById('mainBtn');
+        // إخفاء زر الإكمال إذا كان الدرس مكتملاً سابقاً
+        btn.style.display = completedDays.includes(day) ? 'none' : 'block';
+        
+        window.scrollTo({ top: 120, behavior: 'smooth' });
+    }
+
+    function completeDay() {
+        // 1. الاحتفالية
+        confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#a8a2ff', '#ffb7c5', '#ffffff']
+        });
+
+        const btn = document.getElementById('mainBtn');
+        btn.innerHTML = "Saving Progress... ⏳";
+        btn.disabled = true;
+
+        // 2. فتح الإعلان في نافذة جديدة
+        window.open(directLink, '_blank');
+
+        // 3. تأخير الحفظ (4 ثواني) لضمان بقاء الزائر لمشاهدة الإعلان
+        setTimeout(() => {
+            if (!completedDays.includes(currentSelectedDay)) {
+                completedDays.push(currentSelectedDay);
+                localStorage.setItem('completedDays', JSON.stringify(completedDays));
+            }
+            
+            alert("Congratulations! Day " + currentSelectedDay + " mastered. See you tomorrow!");
+            
+            btn.innerHTML = "I LEARNED THIS! ✨";
+            btn.disabled = false;
+            document.getElementById('taskCard').style.display = 'none';
+            initGrid();
+        }, 4000);
+    }
+
+    function updateProgressBar() {
+        const percent = (completedDays.length / 30) * 100;
+        document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    initGrid();
+</script>
+</body>
+</html>
